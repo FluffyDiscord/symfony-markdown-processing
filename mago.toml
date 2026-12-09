@@ -1,0 +1,57 @@
+php-version = "8.5"
+
+[source]
+paths = ["src", "config"]
+includes = ["vendor"]
+
+[formatter]
+print-width = 10000
+preserve-breaking-member-access-chain = true
+tab-width = 4
+use-tabs = false
+align-parameters = true
+always-break-named-arguments-list = true
+always-break-attribute-named-argument-lists = true
+
+[linter]
+integrations = ["phpunit"]
+
+[linter.rules]
+literal-named-argument = { enabled = false }
+ambiguous-function-call = { enabled = false }
+missing-docs = { enabled = false }
+no-inline = { enabled = false }
+halstead = { enabled = false }
+cyclomatic-complexity = { enabled = false }
+kan-defect = { enabled = false }
+excessive-parameter-list = { enabled = false }
+too-many-methods = { enabled = false }
+too-many-properties = { enabled = false }
+strict-types = { enabled = false }
+no-boolean-flag-parameter = { enabled = false }
+variable-name = { enabled = true, level = "warning" }
+property-name = { enabled = true, level = "warning" }
+method-name = { enabled = true, level = "warning" }
+no-redundant-else = { enabled = true, level = "warning" }
+no-redundant-variable = { enabled = true, level = "warning" }
+no-negated-ternary = { enabled = true, level = "warning" }
+prefer-early-return = { enabled = true, level = "warning" }
+no-dead-store = { enabled = true, level = "warning" }
+no-parameter-shadowing = { enabled = true, level = "warning" }
+prefer-array-spread = { enabled = true, level = "warning" }
+no-is-null = { enabled = true, level = "warning" }
+
+[analyzer]
+check-missing-type-hints = true
+check-closure-missing-type-hints = true
+check-arrow-function-missing-type-hints = true
+check-missing-override = true
+check-use-statements = true
+check-name-casing = true
+no-boolean-literal-comparison = true
+check-throws = false
+allow-side-effects-in-conditions = true
+enforce-class-finality = false
+require-api-or-internal = false
+check-property-initialization = true
+ignore = [{ code = "missing-constructor", in = ["src/FluffyDiscordMarkdownProcessingBundle.php"] }]

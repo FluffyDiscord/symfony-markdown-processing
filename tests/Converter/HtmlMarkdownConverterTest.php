@@ -1,0 +1,57 @@
+<?php
+
+namespace FluffyDiscord\MarkdownProcessing\Tests\Converter;
+
+use FluffyDiscord\MarkdownProcessing\Converter\HtmlMarkdownConverter;
+use FluffyDiscord\MarkdownProcessing\Converter\ImageMode;
+use FluffyDiscord\MarkdownProcessing\Markdown\MarkdownCleaner;
+use FluffyDiscord\MarkdownProcessing\Selector\StripSelectorPreset;
+use PHPUnit\Framework\TestCase;
+
+class HtmlMarkdownConverterTest extends TestCase
+{
+    private const string PAGE = <<<'HTML'
+        <html><head><style>p { color: red; }</style></head><body>
+        <nav><a href="/">Home</a></nav>
+        <div class="preheader">Message preview</div>
+        <h1>Delivery</h1>
+        <p>Free over <strong>50 €</strong>.</p>
+        <p><img src="https://example.com/logo.png" alt="Acme Café logo"></p>
+        <script>alert(1)</script>
+        <footer>Footer</footer>
+        </body></html>
+        HTML;
+
+    public function testTheWebPresetStripsPageChromeAndImages(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), StripSelectorPreset::Web->getSelectors());
+
+        self::assertSame("Message preview\n\n# Delivery\n\nFree over **50 €**.", $converter->convert(self::PAGE));
+    }
+
+    public function testCustomSelectorsStripOnlyWhatTheyMatchAndCanKeepImages(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script', 'style', '[class*="preheader"]'], ImageMode::Keep);
+
+        self::assertSame("[Home](/)\n\n# Delivery\n\nFree over **50 €**.\n\n![Acme Café logo](https://example.com/logo.png)\n\nFooter", $converter->convert(self::PAGE));
+    }
+
+    public function testTextComesOutAsReadersSeeIt(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);
+
+        $markdown = $converter->convert('<h2> Opening hours</h2>' . '<p>Main hall<br> 1 Example Street </p>' . '<p>Salt &amp; pepper, R&amp;D, <strong>Full</strong>  price,  <a href="/terms"> terms </a></p>' . "<div> \n </div><p>Literally &amp;amp; and &amp;copy; and &lt;b&gt;</p>" . '<ul><li><a role="tab" data-bs-toggle="tab">First tab</a></li></ul>' . '<p><a href="/gallery/1"><img src="/photo.jpg" alt=""></a></p>' . "<table>\n  <tr>\n    <th>\n      Level\n    </th>\n    <td>\n      Beginner,\n      Advanced\n    </td>\n  </tr>\n</table>");
+
+        self::assertSame("## Opening hours\n\nMain hall  \n1 Example Street\n\nSalt & pepper, R&D, **Full** price, [terms](/terms)\n\nLiterally &amp;amp; and &amp;copy; and &lt;b&gt;\n\n- First tab\n\n| Level | Beginner, Advanced |\n|---|---|", $markdown);
+    }
+
+    public function testAltModeReplacesImagesWithTheirAltTextAndNoUrl(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script'], ImageMode::Alt);
+
+        $markdown = $converter->convert('<p><img alt="Logo" src="https://example.com/logo.png"></p><p><img alt="" src="cid:pixel@example.com"></p>');
+
+        self::assertSame('Logo', $markdown);
+        self::assertStringNotContainsString('](', $markdown);
+    }
+}

@@ -1,0 +1,71 @@
+{
+    "name": "fluffydiscord/markdown-processing",
+    "description": "Symfony bundle that turns web pages, emails and documents into clean markdown and plain text.",
+    "type": "symfony-bundle",
+    "license": "AGPL-3.0-or-later",
+    "keywords": [
+        "symfony",
+        "symfony-bundle",
+        "markdown",
+        "html-to-markdown",
+        "sanitizer",
+        "plain-text",
+        "document-extraction",
+        "xberg"
+    ],
+    "homepage": "https://github.com/FluffyDiscord/symfony-markdown-processing",
+    "support": {
+        "issues": "https://github.com/FluffyDiscord/symfony-markdown-processing/issues",
+        "source": "https://github.com/FluffyDiscord/symfony-markdown-processing"
+    },
+    "authors": [
+        {
+            "name": "Rostislav Kaleta",
+            "email": "rostislavkaleta@gmail.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.5",
+        "league/commonmark": "^2.10",
+        "league/html-to-markdown": "^5.1",
+        "phpdocumentor/reflection-docblock": "^6.0",
+        "symfony/config": "^8.1",
+        "symfony/css-selector": "^8.1",
+        "symfony/dependency-injection": "^8.1",
+        "symfony/dom-crawler": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/http-client": "^8.1",
+        "symfony/http-client-contracts": "^3.7",
+        "symfony/http-foundation": "^8.1",
+        "symfony/http-kernel": "^8.1",
+        "symfony/mime": "^8.1",
+        "symfony/property-access": "^8.1",
+        "symfony/property-info": "^8.1",
+        "symfony/serializer": "^8.1"
+    },
+    "require-dev": {
+        "carthage-software/mago": "^1.47",
+        "phpunit/phpunit": "^13.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "FluffyDiscord\\MarkdownProcessing\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "FluffyDiscord\\MarkdownProcessing\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "test": "phpunit",
+        "static": [
+            "mago lint",
+            "mago analyze"
+        ],
+        "fix": "mago format && mago lint --fix"
+    }
+}
