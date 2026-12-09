@@ -62,7 +62,8 @@ class PageIndexer
 
 - Everything `strip_selectors` matches is removed first: navigation, header, footer, forms, cookie bars and the like.
 - No HTML tags are left over. Tags without a markdown equivalent are dropped and their text stays.
-- `&` is written plainly. Text that would read as an entity stays escaped (`&amp;copy;`).
+- `&`, `<` and `>` are written plainly. Text that would read as an entity, tag or quote stays escaped (`&amp;copy;`, `&lt;b>`, a line starting `&gt;`).
+- `&nbsp;` is a plain space.
 - Links without `href` become plain text. Links without text, such as image-only links once images are dropped, disappear.
 - Spaces collapse outside code and blank lines collapse to one. Indentation and hard line breaks stay.
 - Dot leaders shrink to one character (`Contents ........ 2` → `Contents . 2`). Lines of pure decoration (`◆ ◆ ◆`, `***`, `---`) are dropped.
@@ -114,7 +115,9 @@ $plainText->toPlainText("## Service\n\nFast **repairs** and [pickup](https://exa
 // "Service\nFast repairs and pickup."
 ```
 
-Need the same parser elsewhere? `MarkdownEnvironment::createParser()` and `createHtmlRenderer()` give CommonMark with strikethrough.
+Need the same parser elsewhere? `MarkdownEnvironment::createParser()` and `createHtmlRenderer()` give CommonMark with strikethrough and tables.
+
+Rewriting links or other nodes in stored markdown? Parse it, change the nodes, render it, and turn the HTML back with `HtmlMarkdownConverter::convertRenderedMarkdown()`. It writes text, links and tables the same way `convert()` does, without stripping selectors or cleaning.
 
 ## Configuration
 

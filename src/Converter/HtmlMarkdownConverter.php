@@ -43,6 +43,11 @@ class HtmlMarkdownConverter
         return $this->markdownCleaner->clean($markdown);
     }
 
+    public function convertRenderedMarkdown(string $html): string
+    {
+        return $this->htmlConverter->convert($html);
+    }
+
     public function cleanText(string $markdown): string
     {
         return $this->markdownCleaner->clean($markdown);
