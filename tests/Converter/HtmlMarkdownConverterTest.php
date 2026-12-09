@@ -40,9 +40,9 @@ class HtmlMarkdownConverterTest extends TestCase
     {
         $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);
 
-        $markdown = $converter->convert('<h2> Opening hours</h2>' . '<p>Main hall<br> 1 Example Street </p>' . '<p>Salt &amp; pepper, R&amp;D, <strong>Full</strong>  price,  <a href="/terms"> terms </a></p>' . "<div> \n </div><p>Literally &amp;amp; and &amp;copy; and &lt;b&gt;</p>" . '<ul><li><a role="tab" data-bs-toggle="tab">First tab</a></li></ul>' . '<p><a href="/gallery/1"><img src="/photo.jpg" alt=""></a></p>' . "<table>\n  <tr>\n    <th>\n      Level\n    </th>\n    <td>\n      Beginner,\n      Advanced\n    </td>\n  </tr>\n</table>");
+        $markdown = $converter->convert('<h2> Opening hours</h2>' . '<p>Main hall<br> 1 Example Street </p>' . '<p>&nbsp;&nbsp;&nbsp;&nbsp;Open&nbsp; daily</p>' . '<p>Salt &amp; pepper, R&amp;D, <strong>Full</strong>  price,  <a href="/terms"> terms </a></p>' . "<div> \n </div><p>Literally &amp;amp; and &amp;copy; and &lt;b&gt;</p>" . '<ul><li><a role="tab" data-bs-toggle="tab">First tab</a></li></ul>' . '<p><a href="/gallery/1"><img src="/photo.jpg" alt=""></a></p>' . "<table>\n  <tr>\n    <th>\n      Level\n    </th>\n    <td>\n      Beginner,\n      Advanced\n    </td>\n  </tr>\n</table>");
 
-        self::assertSame("## Opening hours\n\nMain hall  \n1 Example Street\n\nSalt & pepper, R&D, **Full** price, [terms](/terms)\n\nLiterally &amp;amp; and &amp;copy; and &lt;b&gt;\n\n- First tab\n\n| Level | Beginner, Advanced |\n|---|---|", $markdown);
+        self::assertSame("## Opening hours\n\nMain hall  \n1 Example Street\n\nOpen daily\n\nSalt & pepper, R&D, **Full** price, [terms](/terms)\n\nLiterally &amp;amp; and &amp;copy; and &lt;b&gt;\n\n- First tab\n\n| Level | Beginner, Advanced |\n|---|---|", $markdown);
     }
 
     public function testAltModeReplacesImagesWithTheirAltTextAndNoUrl(): void

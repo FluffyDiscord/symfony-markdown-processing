@@ -12,7 +12,7 @@ class TextNodeConverter extends TextConverter
     #[\Override]
     public function convert(ElementInterface $element): string
     {
-        $escaped = parent::convert($element);
+        $escaped = str_replace("\u{00A0}", ' ', parent::convert($element));
         $markdown = preg_replace(self::ESCAPED_PLAIN_AMPERSAND_PATTERN, '&', $escaped) ?? $escaped;
         $startsContainer = $this->isContainerEdge($element, $element->getPreviousSibling());
         $endsContainer = $this->isContainerEdge($element, $element->getNextSibling());
