@@ -156,7 +156,13 @@ $crawler->filter(implode(', ', $selectors));
 
 Skip this section unless you convert files.
 
-1. Run an Xberg server, `compose.yaml`:
+1. Install the packages the Xberg client needs:
+
+```bash
+composer require symfony/http-client symfony/mime symfony/serializer symfony/property-access symfony/property-info phpdocumentor/reflection-docblock
+```
+
+2. Run an Xberg server, `compose.yaml`:
 
 ```yaml
 services:
@@ -166,13 +172,13 @@ services:
             - "8000"
 ```
 
-2. `.env`
+3. `.env`
 
 ```dotenv
 XBERG_URL=http://xberg:8000
 ```
 
-3. `config/packages/fluffy_discord_markdown_processing.yaml`
+4. `config/packages/fluffy_discord_markdown_processing.yaml`
 
 ```yaml
 fluffy_discord_markdown_processing:
@@ -180,7 +186,7 @@ fluffy_discord_markdown_processing:
         base_url: '%env(XBERG_URL)%'
 ```
 
-4. Inject `XbergClient` and send the file:
+5. Inject `XbergClient` and send the file:
 
 ```php
 $extraction = $xberg->extractFile(fopen($path, 'rb'), 'terms.pdf', 'application/pdf');
@@ -189,7 +195,7 @@ $markdown = $sanitizer->sanitize($extraction->content);
 
 Each file may take up to 10 minutes.
 
-`XbergClient` reads Xberg's answers with its own named serializer, `serializer.fluffy_discord_xberg` (snake_case keys). The bundle adds it to your `framework.serializer` config, which switches the serializer on.
+`XbergClient` reads Xberg's answers with its own named serializer, `serializer.fluffy_discord_xberg` (snake_case keys). When the Serializer component is installed, the bundle adds it to your `framework.serializer` config. Enabling `xberg` without the packages from step 1 fails while the container builds and names the missing ones.
 
 | Exception | When |
 |---|---|

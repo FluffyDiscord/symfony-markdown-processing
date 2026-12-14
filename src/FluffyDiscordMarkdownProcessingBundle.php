@@ -8,16 +8,31 @@ use FluffyDiscord\MarkdownProcessing\Selector\StripSelectorPreset;
 use FluffyDiscord\MarkdownProcessing\Xberg\StaticXbergUrlResolver;
 use FluffyDiscord\MarkdownProcessing\Xberg\XbergClient;
 use FluffyDiscord\MarkdownProcessing\Xberg\XbergUrlResolverInterface;
+use phpDocumentor\Reflection\DocBlockFactory;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
+use Symfony\Component\PropertyAccess\PropertyAccessor;
+use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
+use Symfony\Component\Serializer\Serializer;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
 class FluffyDiscordMarkdownProcessingBundle extends AbstractBundle
 {
     private const string XBERG_SERIALIZER_NAME = 'fluffy_discord_xberg';
+
+    private const array XBERG_PACKAGE_CLASSES = [
+        'symfony/http-client' => HttpClient::class,
+        'symfony/mime' => FormDataPart::class,
+        'symfony/serializer' => Serializer::class,
+        'symfony/property-access' => PropertyAccessor::class,
+        'symfony/property-info' => PropertyInfoExtractor::class,
+        'phpdocumentor/reflection-docblock' => DocBlockFactory::class,
+    ];
 
     #[\Override]
     public function configure(DefinitionConfigurator $definition): void
@@ -28,6 +43,12 @@ class FluffyDiscordMarkdownProcessingBundle extends AbstractBundle
     #[\Override]
     public function prependExtension(ContainerConfigurator $configurator, ContainerBuilder $container): void
     {
+        $hasSerializer = class_exists(Serializer::class);
+
+        if (!$hasSerializer) {
+            return;
+        }
+
         $container->prependExtensionConfig('framework', [
             'serializer' => [
                 'named_serializers' => [
@@ -63,6 +84,7 @@ class FluffyDiscordMarkdownProcessingBundle extends AbstractBundle
             return;
         }
 
+        $this->checkXbergPackages();
         $urlResolverId = $xbergConfig['url_resolver'];
 
         if ($urlResolverId === null) {
@@ -76,5 +98,18 @@ class FluffyDiscordMarkdownProcessingBundle extends AbstractBundle
             service(XbergUrlResolverInterface::class),
             service('serializer.' . self::XBERG_SERIALIZER_NAME),
         ]);
+    }
+
+    private function checkXbergPackages(): void
+    {
+        $missingPackages = array_keys(array_filter(self::XBERG_PACKAGE_CLASSES, static fn(string $class): bool => !class_exists($class)));
+
+        if ($missingPackages === []) {
+            return;
+        }
+
+        $packageList = implode(' ', $missingPackages);
+
+        throw new \LogicException(sprintf('Xberg document extraction needs "%s". Run "composer require %s".', implode('", "', $missingPackages), $packageList));
     }
 }
