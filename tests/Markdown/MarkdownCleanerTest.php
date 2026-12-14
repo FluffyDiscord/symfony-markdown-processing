@@ -27,6 +27,10 @@ class MarkdownCleanerTest extends TestCase
         ];
         yield 'strikethrough survives' => ['Price ~~500~~ 400 EUR.', 'Price ~~500~~ 400 EUR.'];
         yield 'blockquote survives' => ['> quoted text', '> quoted text'];
+        yield 'blank quote lines keep quoted paragraphs apart' => [
+            "> > Inner first.\n> > \n> > Inner second.\n> \n> Outer reply.",
+            "> > Inner first.\n> >\n> > Inner second.\n>\n> Outer reply.",
+        ];
         yield 'plus list marker survives' => ['+ list item', '+ list item'];
         yield 'setext underline survives under a heading' => ["Heading\n=== text", "Heading\n=== text"];
         yield 'links survive with their targets' => [

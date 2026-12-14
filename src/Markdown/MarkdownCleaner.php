@@ -22,6 +22,8 @@ class MarkdownCleaner
 
     private const string THEMATIC_BREAK_PATTERN = '/^[*_~=+-]{2,}$/u';
 
+    private const string QUOTE_BREAK_PATTERN = '/^(?:>\s*)+$/';
+
     private const int MINIMUM_LINE_LENGTH = 2;
 
     public function clean(string $markdown): string
@@ -97,6 +99,12 @@ class MarkdownCleaner
 
         if ($trimmed === '') {
             return '';
+        }
+
+        $isQuoteBreak = preg_match(self::QUOTE_BREAK_PATTERN, $trimmed) === 1;
+
+        if ($isQuoteBreak) {
+            return rtrim($collapsedFillers);
         }
 
         $isDecorativeOnly = $this->isDecorativeOnly($trimmed);
