@@ -13,6 +13,11 @@ class HtmlMarkdownConverter
 
     private const string OWN_CELLS_XPATH = './tr/*[self::td or self::th] | ./*/tr/*[self::td or self::th]';
 
+    private const array BLOCK_TAGS = ['table', 'p', 'ul', 'ol', 'dl', 'pre', 'blockquote', 'hr', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
+
+    private const string INLINE_AROUND_BLOCKS_XPATH = '//*[self::a or self::b or self::strong or self::i or self::em or self::u or self::s or self::strike or self::del or self::span or self::font]'
+        . '[.//p or .//div or .//ul or .//ol or .//dl or .//pre or .//blockquote or .//table or .//hr or .//h1 or .//h2 or .//h3 or .//h4 or .//h5 or .//h6]';
+
     private readonly string $stripSelector;
 
     private readonly HtmlConverter $htmlConverter;
@@ -65,6 +70,12 @@ class HtmlMarkdownConverter
             $node->parentNode?->removeChild($node);
         }
 
+        $inlinesAroundBlocks = iterator_to_array($crawler->filterXPath(self::INLINE_AROUND_BLOCKS_XPATH), false);
+
+        foreach (array_reverse($inlinesAroundBlocks) as $inline) {
+            $this->unwrapInline($inline);
+        }
+
         $layoutTables = [];
 
         foreach ($crawler->filter('table') as $table) {
@@ -92,16 +103,16 @@ class HtmlMarkdownConverter
     }
 
     /**
-     * @invariant Readability's data table test, but a table holding a table is always layout: a markdown table
-     *            cell can't hold a table, so its cells become plain blocks.
+     * @invariant Readability's data table test, but a table holding a table or other blocks is always layout: a
+     *            markdown table cell holds only inline text, so its cells become plain blocks.
      */
     private function isLayoutTable(\DOMElement $table): bool
     {
         $isPresentation = $table->getAttribute('role') === 'presentation';
         $isMarkedLayout = $table->getAttribute('datatable') === '0';
-        $hasNestedTable = $table->getElementsByTagName('table')->length > 0;
+        $holdsBlocks = array_any(self::BLOCK_TAGS, static fn(string $tagName): bool => $table->getElementsByTagName($tagName)->length > 0);
 
-        if ($isPresentation || $isMarkedLayout || $hasNestedTable) {
+        if ($isPresentation || $isMarkedLayout || $holdsBlocks) {
             return true;
         }
 
@@ -182,5 +193,23 @@ class HtmlMarkdownConverter
         }
 
         $table->parentNode?->replaceChild($blocks, $table);
+    }
+
+    /**
+     * @invariant Markdown can't put bold, italics or a link around a list or paragraph: such an element gives way to its content.
+     */
+    private function unwrapInline(\DOMNode $inline): void
+    {
+        $parent = $inline->parentNode;
+
+        if ($parent === null) {
+            return;
+        }
+
+        while ($inline->firstChild instanceof \DOMNode) {
+            $parent->insertBefore($inline->firstChild, $inline);
+        }
+
+        $parent->removeChild($inline);
     }
 }

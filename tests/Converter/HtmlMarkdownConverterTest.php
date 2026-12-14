@@ -74,8 +74,20 @@ class HtmlMarkdownConverterTest extends TestCase
             . '<tr><td><p>Your parcel is on its way.</p><pre>Tracking: 123</pre></td></tr></table></td></tr>'
             . '<tr><td>' . $data . '</td></tr></table>';
 
-        $markdown = $converter->convert($layout);
+        $wideLayout = '<table><tr><td>Mon</td><td>Tue</td><td>Wed</td><td>Thu</td><td>Fri</td></tr>'
+            . '<tr><td><p>Open</p></td><td>Open</td><td>Open</td><td>Open</td><td>Closed</td></tr></table>';
 
-        self::assertSame("## Order shipped\n\nYour parcel is on its way.\n\n```\nTracking: 123\n```\n\n| Item | Price |\n|---|---|\n| Chair | 79 EUR |", $markdown);
+        $markdown = $converter->convert($layout . $wideLayout);
+
+        self::assertSame("## Order shipped\n\nYour parcel is on its way.\n\n```\nTracking: 123\n```\n\n| Item | Price |\n|---|---|\n| Chair | 79 EUR |\n\nMon\n\nTue\n\nWed\n\nThu\n\nFri\n\nOpen\n\nOpen\n\nOpen\n\nOpen\n\nClosed", $markdown);
+    }
+
+    public function testInlineFormattingAroundBlocksGivesWayToTheBlocks(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);
+
+        $markdown = $converter->convert('<p>Your pack:</p><strong><ul><li>VIP bonus</li><li>Gun oil</li></ul></strong><a href="https://example.com"><div>Shop</div></a>');
+
+        self::assertSame("Your pack:\n\n- VIP bonus\n- Gun oil\n\nShop", $markdown);
     }
 }
