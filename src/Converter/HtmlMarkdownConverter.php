@@ -42,6 +42,7 @@ class HtmlMarkdownConverter
         $environment->addConverter(new TextNodeConverter());
         $environment->addConverter(new TextLinkConverter());
         $environment->addConverter(new TableConverter());
+        $environment->addConverter(new ListItemConverter());
     }
 
     public function convert(string $html): string

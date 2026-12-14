@@ -82,6 +82,15 @@ class HtmlMarkdownConverterTest extends TestCase
         self::assertSame("## Order shipped\n\nYour parcel is on its way.\n\n```\nTracking: 123\n```\n\n| Item | Price |\n|---|---|\n| Chair | 79 EUR |\n\nMon\n\nTue\n\nWed\n\nThu\n\nFri\n\nOpen\n\nOpen\n\nOpen\n\nOpen\n\nClosed", $markdown);
     }
 
+    public function testListItemLinesStartAtTheMarkersEnd(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);
+
+        $markdown = $converter->convert('<ul><li><ul><li>alpha</li><li>beta</li></ul></li><li><pre>make build</pre></li></ul>');
+
+        self::assertSame("- - alpha\n  - beta\n- ```\n  make build\n  ```", $markdown);
+    }
+
     public function testInlineFormattingAroundBlocksGivesWayToTheBlocks(): void
     {
         $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);
