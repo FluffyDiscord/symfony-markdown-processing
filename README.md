@@ -67,7 +67,7 @@ class PageIndexer
 - Links without `href` become plain text. Links without text, such as image-only links once images are dropped, disappear.
 - Spaces collapse outside code and blank lines collapse to one. Indentation and hard line breaks stay.
 - Dot leaders shrink to one character (`Contents ........ 2` → `Contents . 2`). Lines of pure decoration (`◆ ◆ ◆`, `***`, `---`) are dropped.
-- Headings come out as `#`, tables as markdown tables.
+- Headings come out as `#`, data tables as markdown tables. Layout tables (`role="presentation"`, nested tables, one row or column, small grids without headers) become their cells' text, one block per cell, the way Readability tells them apart.
 
 ```html
 <nav><a href="/">Home</a></nav>

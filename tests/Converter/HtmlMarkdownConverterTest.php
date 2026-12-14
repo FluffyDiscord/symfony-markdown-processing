@@ -65,4 +65,17 @@ class HtmlMarkdownConverterTest extends TestCase
         self::assertSame('Logo', $markdown);
         self::assertStringNotContainsString('](', $markdown);
     }
+
+    public function testLayoutTablesBecomeBlocksAndDataTablesStayTables(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);
+        $data = '<table><tr><th>Item</th><th>Price</th></tr><tr><td>Chair</td><td>79 EUR</td></tr></table>';
+        $layout = '<table><tr><td><table role="presentation"><tr><td><h2>Order shipped</h2></td></tr>'
+            . '<tr><td><p>Your parcel is on its way.</p><pre>Tracking: 123</pre></td></tr></table></td></tr>'
+            . '<tr><td>' . $data . '</td></tr></table>';
+
+        $markdown = $converter->convert($layout);
+
+        self::assertSame("## Order shipped\n\nYour parcel is on its way.\n\n```\nTracking: 123\n```\n\n| Item | Price |\n|---|---|\n| Chair | 79 EUR |", $markdown);
+    }
 }
