@@ -91,6 +91,25 @@ class HtmlMarkdownConverterTest extends TestCase
         self::assertSame("- - alpha\n  - beta\n- ```\n  make build\n  ```", $markdown);
     }
 
+    public function testHardBreakWritesLineBreaksWithoutTrailingSpaces(): void
+    {
+        $twoSpaceConverter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);
+        $newlineConverter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script'], hardBreak: true);
+        $html = '<div>Jane Doe<br>Sales, <b>Acme</b><br></div><div><a href="https://example.com">example.com</a></div>';
+
+        self::assertSame("Jane Doe  \nSales, **Acme**\n\n[example.com](https://example.com)", $twoSpaceConverter->convert($html));
+        self::assertSame("Jane Doe\nSales, **Acme**\n\n[example.com](https://example.com)", $newlineConverter->convert($html));
+    }
+
+    public function testACallCanDropImagesTheConverterKeeps(): void
+    {
+        $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script'], ImageMode::Keep);
+        $html = '<p>Logo <img src="https://example.com/logo.png" alt="Acme"></p>';
+
+        self::assertSame('Logo', $converter->convert($html, ImageMode::Drop));
+        self::assertSame('Logo ![Acme](https://example.com/logo.png)', $converter->convert($html));
+    }
+
     public function testInlineFormattingAroundBlocksGivesWayToTheBlocks(): void
     {
         $converter = new HtmlMarkdownConverter(new MarkdownCleaner(), ['script']);

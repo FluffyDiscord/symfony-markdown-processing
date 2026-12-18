@@ -18,25 +18,23 @@ class HtmlMarkdownConverter
     private const string INLINE_AROUND_BLOCKS_XPATH = '//*[self::a or self::b or self::strong or self::i or self::em or self::u or self::s or self::strike or self::del or self::span or self::font]'
         . '[.//p or .//div or .//ul or .//ol or .//dl or .//pre or .//blockquote or .//table or .//hr or .//h1 or .//h2 or .//h3 or .//h4 or .//h5 or .//h6]';
 
-    private readonly string $stripSelector;
-
     private readonly HtmlConverter $htmlConverter;
 
     /**
      * @param list<string> $stripSelectors
+     * @param bool         $hardBreak      true: <br> is a plain "\n" instead of the two-space hard break
      */
     public function __construct(
         private readonly MarkdownCleaner $markdownCleaner,
-        array                            $stripSelectors,
+        private readonly array           $stripSelectors,
         private readonly ImageMode       $imageMode = ImageMode::Drop,
+        bool                             $hardBreak = false,
     ) {
-        $isDroppingImages = $imageMode === ImageMode::Drop;
-        $selectors = $isDroppingImages ? [...$stripSelectors, 'img'] : $stripSelectors;
-        $this->stripSelector = implode(', ', $selectors);
         $this->htmlConverter = new HtmlConverter([
             'strip_tags' => true,
             'strip_placeholder_links' => true,
             'header_style' => 'atx',
+            'hard_break' => $hardBreak,
         ]);
         $environment = $this->htmlConverter->getEnvironment();
         $environment->addConverter(new TextNodeConverter());
@@ -45,9 +43,12 @@ class HtmlMarkdownConverter
         $environment->addConverter(new ListItemConverter());
     }
 
-    public function convert(string $html): string
+    /**
+     * @param ImageMode|null $imageMode null: the configured mode
+     */
+    public function convert(string $html, ?ImageMode $imageMode = null): string
     {
-        $stripped = $this->stripSelectors($html);
+        $stripped = $this->stripSelectors($html, $imageMode ?? $this->imageMode);
         $markdown = $this->htmlConverter->convert($stripped);
 
         return $this->markdownCleaner->clean($markdown);
@@ -63,11 +64,13 @@ class HtmlMarkdownConverter
         return $this->markdownCleaner->clean($markdown);
     }
 
-    private function stripSelectors(string $html): string
+    private function stripSelectors(string $html, ImageMode $imageMode): string
     {
         $crawler = new Crawler($html);
+        $isDroppingImages = $imageMode === ImageMode::Drop;
+        $selectors = $isDroppingImages ? [...$this->stripSelectors, 'img'] : $this->stripSelectors;
 
-        foreach ($crawler->filter($this->stripSelector) as $node) {
+        foreach ($crawler->filter(implode(', ', $selectors)) as $node) {
             $node->parentNode?->removeChild($node);
         }
 
@@ -91,7 +94,7 @@ class HtmlMarkdownConverter
             $this->unwrapTable($table);
         }
 
-        if ($this->imageMode !== ImageMode::Alt) {
+        if ($imageMode !== ImageMode::Alt) {
             return $crawler->outerHtml();
         }
 

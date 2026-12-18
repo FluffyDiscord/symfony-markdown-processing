@@ -65,7 +65,7 @@ class PageIndexer
 - `&`, `<` and `>` are written plainly. Text that would read as an entity, tag or quote stays escaped (`&amp;copy;`, `&lt;b>`, a line starting `&gt;`).
 - `&nbsp;` is a plain space.
 - Links without `href` become plain text. Links without text, such as image-only links once images are dropped, disappear.
-- Spaces collapse outside code and blank lines collapse to one. Indentation and hard line breaks stay.
+- Spaces collapse outside code and blank lines collapse to one. Indentation and hard line breaks inside a paragraph stay.
 - Dot leaders shrink to one character (`Contents ........ 2` → `Contents . 2`). Lines of pure decoration (`◆ ◆ ◆`, `***`, `---`) are dropped.
 - Headings come out as `#`, data tables as markdown tables. Layout tables (`role="presentation"`, nested tables, one row or column, small grids without headers) become their cells' text, one block per cell, the way Readability tells them apart.
 
@@ -92,6 +92,8 @@ Reviews
 ```
 
 Already have markdown? `cleanText()` runs only the cleanup: whitespace, leaders and decoration.
+
+Need another image mode for one call? Pass it as the second argument: `convert($html, ImageMode::Drop)`.
 
 ## Markdown sanitizer
 
@@ -126,6 +128,7 @@ fluffy_discord_markdown_processing:
     html_converter:
         strip_selectors: web
         images: ~
+        hard_break: false
     xberg:
         base_url: '%env(XBERG_URL)%'
         url_resolver: ~
@@ -136,6 +139,7 @@ fluffy_discord_markdown_processing:
 |---|---|---|
 | `html_converter.strip_selectors` | `web` | `web` = page chrome: nav, header, footer, aside, forms, buttons, scripts, hidden elements, cookie bars, breadcrumbs; `email` = head, scripts, styles, hidden preheaders, 1×1 tracking pixels; or a list of CSS selectors |
 | `html_converter.images` | `~` | `drop` = removed; `alt` = alt text only, no URL; `keep` = `![alt](src)`; `~` = `alt` for `email`, `drop` otherwise |
+| `html_converter.hard_break` | `false` | `true` = `<br>` is a newline alone; `false` = two spaces and a newline |
 | `xberg` | off | Section left out → no `XbergClient` service |
 | `xberg.base_url` | `~` | Xberg server URL; set this or `url_resolver`, never both |
 | `xberg.url_resolver` | `~` | Service id of your `XbergUrlResolverInterface`, see [Several Xberg servers](#several-xberg-servers) |

@@ -62,6 +62,13 @@ class MarkdownCleaner
                 continue;
             }
 
+            $lastIndex = array_key_last($kept);
+            $endsBlock = $isBlank && $lastIndex !== null;
+
+            if ($endsBlock) {
+                $kept[$lastIndex] = rtrim($kept[$lastIndex], ' ');
+            }
+
             $kept[] = $cleaned;
             $isPreviousBlank = $isBlank;
         }

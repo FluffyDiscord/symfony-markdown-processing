@@ -67,7 +67,7 @@ class FluffyDiscordMarkdownProcessingBundle extends AbstractBundle
         $configurator->import('../config/services.php');
         $services = $configurator->services();
 
-        /** @var array{strip_selectors: string|list<string>, images: ImageMode|null} $converterConfig */
+        /** @var array{strip_selectors: string|list<string>, images: ImageMode|null, hard_break: bool} $converterConfig */
         $converterConfig = $config['html_converter'];
         $stripSelectors = $converterConfig['strip_selectors'];
         $preset = is_string($stripSelectors) ? StripSelectorPreset::from($stripSelectors) : null;
@@ -76,6 +76,7 @@ class FluffyDiscordMarkdownProcessingBundle extends AbstractBundle
         $converter = $services->get(HtmlMarkdownConverter::class);
         $converter->arg('$stripSelectors', $preset?->getSelectors() ?? $stripSelectors);
         $converter->arg('$imageMode', $converterConfig['images'] ?? $presetImageMode);
+        $converter->arg('$hardBreak', $converterConfig['hard_break']);
 
         /** @var array{enabled: bool, base_url: string|null, url_resolver: string|null, http_client: string} $xbergConfig */
         $xbergConfig = $config['xberg'];
